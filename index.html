@@ -754,6 +754,19 @@ body {
 .cal-dot-teal { background: var(--teal-bg); color: var(--teal); }
 .cal-dot-gray { background: var(--gray-bg); color: var(--gray); }
 
+/* MOBILE CALENDAR LIST */
+.cal-mob-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: background .1s;
+}
+.cal-mob-item:last-child { border-bottom: none; }
+.cal-mob-item:active { background: var(--surface2); }
+
 .cal-day-more {
   display: block;
   font-size: 10px; font-weight: 600;
@@ -2267,107 +2280,153 @@ function renderCalendar() {
 
   const SHOW_MONTHS = [4, 5, 6, 7, 8]; // May–Sep
 
+  const isMobile = window.innerWidth <= 700;
+
   let html = `<div class="page-header">
     <div><div class="page-title">📅 Календарь</div>
     <div class="page-sub">Май — сентябрь 2026 · все дедлайны и события</div></div>
   </div>`;
 
   // Legend
-  html += `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;align-items:center">
+  html += `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;align-items:center">
     <span style="font-size:11px;color:var(--text3);font-weight:500;text-transform:uppercase;letter-spacing:.04em">Легенда:</span>
     <span class="cal-dot cal-dot-event" style="display:inline-block">Событие</span>
-    <span class="cal-dot cal-dot-deadline" style="display:inline-block">Срочный дедлайн</span>
+    <span class="cal-dot cal-dot-deadline" style="display:inline-block">Срочно</span>
     <span class="cal-dot cal-dot-amber" style="display:inline-block">Дедлайн</span>
     <span class="cal-dot cal-dot-green" style="display:inline-block">Цель</span>
   </div>`;
 
-  SHOW_MONTHS.forEach(monthIdx => {
-    const monthItems = items.filter(i => i.month === monthIdx);
-    const daysInMonth = new Date(YEAR, monthIdx + 1, 0).getDate();
-    const firstDow = new Date(YEAR, monthIdx, 1).getDay(); // 0=Sun
-    // Convert to Mon-first: Mon=0 .. Sun=6
-    const startOffset = (firstDow === 0) ? 6 : firstDow - 1;
+  if (isMobile) {
+    // ---- MOBILE: list view by day ----
+    const sorted = [...items].sort((a,b) => a.month*100+a.day - (b.month*100+b.day));
+    let lastMonth = -1;
+    let lastDay = -1;
 
-    html += `<div class="cal-month">
-      <div class="cal-month-title">
-        ${MONTH_NAMES[monthIdx]} ${YEAR}
-        <span class="cal-month-count">${monthItems.length} событий</span>
-      </div>
-      <div class="cal-grid">`;
+    html += `<div class="card" style="overflow:hidden">`;
+    sorted.forEach(item => {
+      // Month header
+      if (item.month !== lastMonth) {
+        if (lastMonth !== -1) html += `</div>`;
+        html += `<div style="padding:8px 14px 4px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--text3);background:var(--surface2);border-bottom:1px solid var(--border);border-top:${lastMonth===-1?'none':'1px solid var(--border)'}">
+          ${MONTH_NAMES[item.month]} 2026
+        </div><div>`;
+        lastMonth = item.month;
+        lastDay = -1;
+      }
 
-    // Day labels
-    ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].forEach(d => {
-      html += `<div class="cal-day-label">${d}</div>`;
+      // Day row
+      const isToday = item.day === todayDay && item.month === todayMonth && YEAR === todayYear;
+      const dotCls = item.type === 'event'
+        ? `cal-dot-${item.color||'blue'}`
+        : (item.color === 'red' ? 'cal-dot-deadline' : 'cal-dot-amber');
+
+      html += `<div class="cal-mob-item cal-dot-click"
+        data-cal-label="${encodeURIComponent(item.label)}"
+        data-cal-desc="${encodeURIComponent(item.desc||'')}"
+        data-cal-tags="${encodeURIComponent((item.tags||[]).join(','))}"
+        data-cal-track="${encodeURIComponent(item.trackName||'')}"
+        data-cal-date="${encodeURIComponent(`${item.day} ${MONTH_NAMES[item.month].toLowerCase()}`)}"
+        data-cal-id="${encodeURIComponent(item.id||'')}"
+        data-cal-type="${item.type}"
+        data-cal-trackid="${encodeURIComponent(item.trackId||'')}">
+        <div style="width:32px;flex-shrink:0;text-align:center">
+          <div style="font-size:18px;font-weight:600;color:${isToday?'var(--blue)':'var(--text)'};line-height:1">${item.day}</div>
+          <div style="font-size:9px;color:var(--text3)">${['пн','вт','ср','чт','пт','сб','вс'][(new Date(YEAR,item.month,item.day).getDay()+6)%7]}</div>
+        </div>
+        <span class="cal-dot ${dotCls}" style="flex-shrink:0;margin-top:2px">${item.type==='event'?'◆':'·'}</span>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:13px;color:var(--text);font-weight:500">${item.label}</div>
+          ${item.trackName?`<div style="font-size:11px;color:var(--text3);margin-top:1px">${item.trackName}</div>`:''}
+        </div>
+        <span style="font-size:14px;color:var(--text3);flex-shrink:0">›</span>
+      </div>`;
+    });
+    if (lastMonth !== -1) html += `</div>`;
+    html += `</div>`;
+
+  } else {
+    // ---- DESKTOP: grid view ----
+    SHOW_MONTHS.forEach(monthIdx => {
+      const monthItems = items.filter(i => i.month === monthIdx);
+      const daysInMonth = new Date(YEAR, monthIdx + 1, 0).getDate();
+      const firstDow = new Date(YEAR, monthIdx, 1).getDay();
+      const startOffset = (firstDow === 0) ? 6 : firstDow - 1;
+
+      html += `<div class="cal-month">
+        <div class="cal-month-title">
+          ${MONTH_NAMES[monthIdx]} ${YEAR}
+          <span class="cal-month-count">${monthItems.length} событий</span>
+        </div>
+        <div class="cal-grid">`;
+
+      ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].forEach(d => {
+        html += `<div class="cal-day-label">${d}</div>`;
+      });
+      for (let i = 0; i < startOffset; i++) {
+        html += `<div class="cal-day empty"></div>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const isToday = (day === todayDay && monthIdx === todayMonth && YEAR === todayYear);
+        const dayItems = monthItems.filter(i => i.day === day);
+        const monthName = ['мая','июня','июля','августа','сентября'][SHOW_MONTHS.indexOf(monthIdx)];
+
+        const dots = dayItems.map(item => {
+          const cls = item.type === 'event'
+            ? `cal-dot-${item.color||'blue'}`
+            : (item.color === 'red' ? 'cal-dot-deadline' : 'cal-dot-amber');
+          const words = item.label.split(' ');
+          const short = words.slice(0,3).join(' ') + (words.length > 3 ? '…' : '');
+          const enc = encodeCalItem(item, day, monthName);
+          return `<span class="cal-dot cal-dot-click ${cls}" ${enc}>${short}</span>`;
+        }).join('');
+
+        const dayNumClick = dayItems.length > 1 ? (() => {
+          const dayEnc = encodeURIComponent(`${day} ${monthName}`);
+          const allEnc = encodeURIComponent(JSON.stringify(dayItems.map(i=>({
+            label:i.label, desc:i.desc||'', tags:i.tags||[], trackName:i.trackName||'',
+            id:i.id||'', type:i.type, trackId:i.trackId||'', color:i.color
+          }))));
+          return `onclick="openDayPopup('${dayEnc}','${allEnc}')"`;
+        })() : '';
+
+        html += `<div class="cal-day ${isToday ? 'today-cell' : ''}">
+          <div class="cal-day-num" style="${dayItems.length>1?'cursor:pointer':''}" ${dayNumClick}>${day}</div>
+          ${dots}
+        </div>`;
+      }
+      html += `</div></div>`;
     });
 
-    // Empty cells before month start
-    for (let i = 0; i < startOffset; i++) {
-      html += `<div class="cal-day empty"></div>`;
-    }
-
-    // Days
-    for (let day = 1; day <= daysInMonth; day++) {
-      const isToday = (day === todayDay && monthIdx === todayMonth && YEAR === todayYear);
-      const dayItems = monthItems.filter(i => i.day === day);
-      const monthName = ['мая','июня','июля','августа','сентября'][SHOW_MONTHS.indexOf(monthIdx)];
-
-      const dots = dayItems.map(item => {
-        const cls = item.type === 'event'
-          ? `cal-dot-${item.color||'blue'}`
-          : (item.color === 'red' ? 'cal-dot-deadline' : 'cal-dot-amber');
-        const words = item.label.split(' ');
-        const short = words.slice(0,3).join(' ') + (words.length > 3 ? '…' : '');
-        const enc = encodeCalItem(item, day, monthName);
-        return `<span class="cal-dot cal-dot-click ${cls}" ${enc}>${short}</span>`;
-      }).join('');
-
-      const dayNumClick = dayItems.length > 1 ? (() => {
-        const dayEnc = encodeURIComponent(`${day} ${monthName}`);
-        const allEnc = encodeURIComponent(JSON.stringify(dayItems.map(i=>({
-          label:i.label, desc:i.desc||'', tags:i.tags||[], trackName:i.trackName||'',
-          id:i.id||'', type:i.type, trackId:i.trackId||'', color:i.color
-        }))));
-        return `onclick="openDayPopup('${dayEnc}','${allEnc}')"`;
-      })() : '';
-
-      html += `<div class="cal-day ${isToday ? 'today-cell' : ''}">
-        <div class="cal-day-num" style="${dayItems.length>1?'cursor:pointer':''}" ${dayNumClick}>${day}</div>
-        ${dots}
+    // List view below grid
+    html += `<div class="card" style="overflow:hidden;margin-top:8px">
+      <div style="padding:12px 14px;border-bottom:1px solid var(--border);font-size:12px;font-weight:600;color:var(--text2)">ВСЕ СОБЫТИЯ — СПИСОК</div>`;
+    let lastMonth2 = -1;
+    const sorted2 = [...items].sort((a,b) => a.month*100+a.day - (b.month*100+b.day));
+    sorted2.forEach(item => {
+      if (item.month !== lastMonth2) {
+        if (lastMonth2 !== -1) html += `</div>`;
+        html += `<div style="padding:8px 14px 2px;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--text3);background:var(--surface2);border-bottom:1px solid var(--border)">${MONTH_NAMES[item.month]}</div><div>`;
+        lastMonth2 = item.month;
+      }
+      const dotCls = item.type === 'event'
+        ? `cal-dot-${item.color||'blue'}`
+        : (item.color === 'red' ? 'cal-dot-deadline' : 'cal-dot-amber');
+      html += `<div style="display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--border)">
+        <span style="width:28px;font-size:11px;font-weight:600;color:var(--text3);flex-shrink:0">${item.day}</span>
+        <span class="cal-dot ${dotCls}" style="flex-shrink:0">${item.type==='event'?'◆':'·'}</span>
+        <span style="font-size:13px;flex:1">${item.label}</span>
+        ${item.trackName ? `<span style="font-size:11px;color:var(--text3)">${item.trackName}</span>` : ''}
       </div>`;
-    }
-
-    html += `</div></div>`; // close grid + month
-  });
-
-  // Month list view below grids — full labels
-  html += `<div class="card" style="overflow:hidden;margin-top:8px">
-    <div style="padding:12px 14px;border-bottom:1px solid var(--border);font-size:12px;font-weight:600;color:var(--text2)">ВСЕ СОБЫТИЯ — СПИСОК</div>`;
-
-  let lastMonth = -1;
-  const sorted = [...items].sort((a,b) => a.month*100+a.day - (b.month*100+b.day));
-  sorted.forEach(item => {
-    if (item.month !== lastMonth) {
-      if (lastMonth !== -1) html += `</div>`;
-      html += `<div style="padding:8px 14px 2px;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--text3);background:var(--surface2);border-bottom:1px solid var(--border)">${MONTH_NAMES[item.month]}</div><div>`;
-      lastMonth = item.month;
-    }
-    const dotCls = item.type === 'event'
-      ? `cal-dot-${item.color||'blue'}`
-      : (item.color === 'red' ? 'cal-dot-deadline' : 'cal-dot-amber');
-    html += `<div style="display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--border)">
-      <span style="width:28px;font-size:11px;font-weight:600;color:var(--text3);flex-shrink:0">${item.day}</span>
-      <span class="cal-dot ${dotCls}" style="flex-shrink:0">${item.type==='event'?'◆':'·'}</span>
-      <span style="font-size:13px;flex:1">${item.label}</span>
-      ${item.trackName ? `<span style="font-size:11px;color:var(--text3)">${item.trackName}</span>` : ''}
-    </div>`;
-  });
-  if (lastMonth !== -1) html += `</div>`;
-  html += `</div>`;
+    });
+    if (lastMonth2 !== -1) html += `</div>`;
+    html += `</div>`;
+  }
 
   el.innerHTML = html;
 
   // Event delegation for cal dots — avoids inline onclick quoting issues
-  el.querySelectorAll('.cal-dot-click').forEach(dot => {
+  el.querySelectorAll('.cal-dot-click, .cal-mob-item').forEach(dot => {
     dot.addEventListener('click', function() {
       openCalPopup(
         this.dataset.calLabel,
