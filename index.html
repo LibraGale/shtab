@@ -1299,7 +1299,18 @@ let modalContext = null;
 
 function loadData() {
   const saved = localStorage.getItem('pereezd2026');
-  if (saved) { try { DATA = JSON.parse(saved); } catch(e){} }
+  if (saved) {
+    try {
+      DATA = JSON.parse(saved);
+      // Migration: ensure all tasks have who field
+      DATA.tracks.forEach(t => t.tasks.forEach(task => {
+        if (task.who === undefined) task.who = '';
+        if (task.blockedBy === undefined) task.blockedBy = '';
+      }));
+      // Migration: ensure inventory exists
+      if (!DATA.inventory) DATA.inventory = DEFAULT_DATA.inventory;
+    } catch(e) {}
+  }
 }
 
 function saveData() {
@@ -1585,7 +1596,23 @@ function renderTaskPage(trackId) {
   const done = track.tasks.filter(t=>t.done).length;
   const pct = track.tasks.length ? Math.round(done/track.tasks.length*100) : 0;
 
-  const tasksHtml = track.tasks.map((task,i) => `
+  const MONTHS_SORT = {
+    'мая':5,'июня':6,'июля':7,'августа':8,'сентября':9,'октября':10,
+    'ноября':11,'декабря':12,'января':1,'февраля':2,'марта':3,'апреля':4
+  };
+  function taskSortKey(task) {
+    if (!task.deadline) return 99999;
+    const dl = task.deadline.trim();
+    const m = dl.match(/(\d{1,2})\s*(мая|июня|июля|августа|сентября|октября|ноября|декабря|января|февраля|марта|апреля)/i);
+    if (m) return (MONTHS_SORT[m[2].toLowerCase()] || 0) * 100 + parseInt(m[1]);
+    return 99998;
+  }
+  const sortedTasks = [...track.tasks].sort((a, b) => {
+    if (a.done !== b.done) return a.done ? 1 : -1;
+    return taskSortKey(a) - taskSortKey(b);
+  });
+
+  const tasksHtml = sortedTasks.map((task,i) => `
     <div class="task-row" id="task-${task.id}">
       <div class="task-cb ${task.done?'done':''}" onclick="toggleTask('${trackId}','${task.id}')"></div>
       <div class="task-content">
@@ -2264,8 +2291,12 @@ function renderCalendar() {
   DATA.tracks.forEach(t => t.tasks.forEach(task => {
     if (!task.done && task.deadline) {
       const d = parseDate(task.deadline);
-      if (d) items.push({...d, id: task.id, trackId: t.id, label: task.text, desc: task.blockedBy ? `Зависит от: ${task.blockedBy}` : '', tags:[], type:'deadline',
-        color: task.urgent ? 'red' : 'amber', trackName: t.name});
+      if (d) items.push({...d, id: task.id, trackId: t.id, label: task.text,
+        desc: task.blockedBy ? `Зависит от: ${task.blockedBy}` : '',
+        tags:[], type:'deadline',
+        color: task.urgent ? 'red' : 'amber',
+        trackName: t.name,
+        who: task.who||''});
     }
   }));
 
@@ -2328,7 +2359,8 @@ function renderCalendar() {
         data-cal-date="${encodeURIComponent(`${item.day} ${MONTH_NAMES[item.month].toLowerCase()}`)}"
         data-cal-id="${encodeURIComponent(item.id||'')}"
         data-cal-type="${item.type}"
-        data-cal-trackid="${encodeURIComponent(item.trackId||'')}">
+        data-cal-trackid="${encodeURIComponent(item.trackId||'')}"
+        data-cal-who="${encodeURIComponent(item.who||'')}">
         <div style="width:32px;flex-shrink:0;text-align:center">
           <div style="font-size:18px;font-weight:600;color:${isToday?'var(--blue)':'var(--text)'};line-height:1">${item.day}</div>
           <div style="font-size:9px;color:var(--text3)">${['пн','вт','ср','чт','пт','сб','вс'][(new Date(YEAR,item.month,item.day).getDay()+6)%7]}</div>
@@ -2336,7 +2368,7 @@ function renderCalendar() {
         <span class="cal-dot ${dotCls}" style="flex-shrink:0;margin-top:2px">${item.type==='event'?'◆':'·'}</span>
         <div style="flex:1;min-width:0">
           <div style="font-size:13px;color:var(--text);font-weight:500">${item.label}</div>
-          ${item.trackName?`<div style="font-size:11px;color:var(--text3);margin-top:1px">${item.trackName}</div>`:''}
+          <div style="font-size:11px;color:var(--text3);margin-top:1px">${[item.trackName, item.who].filter(Boolean).join(' · ')}</div>
         </div>
         <span style="font-size:14px;color:var(--text3);flex-shrink:0">›</span>
       </div>`;
@@ -2436,7 +2468,8 @@ function renderCalendar() {
         this.dataset.calDate,
         this.dataset.calId,
         this.dataset.calType,
-        this.dataset.calTrackid
+        this.dataset.calTrackid,
+        this.dataset.calWho
       );
     });
   });
@@ -2638,7 +2671,8 @@ function encodeCalItem(item, day, monthName) {
     data-cal-date="${encodeURIComponent(`${day} ${monthName}`)}"
     data-cal-id="${encodeURIComponent(item.id||'')}"
     data-cal-type="${item.type}"
-    data-cal-trackid="${encodeURIComponent(item.trackId||'')}"`;
+    data-cal-trackid="${encodeURIComponent(item.trackId||'')}"
+    data-cal-who="${encodeURIComponent(item.who||'')}"`;
 }
 
 function openDayPopup(dayEnc, allEnc) {
@@ -2671,7 +2705,7 @@ function closeDayPopup() {
   document.getElementById('day-popup').classList.remove('open');
 }
 
-function openCalPopup(labelEnc, descEnc, tagsEnc, trackEnc, dateEnc, idEnc, type, trackIdEnc) {
+function openCalPopup(labelEnc, descEnc, tagsEnc, trackEnc, dateEnc, idEnc, type, trackIdEnc, whoEnc) {
   const label   = decodeURIComponent(labelEnc||'');
   const desc    = decodeURIComponent(descEnc||'');
   const tags    = decodeURIComponent(tagsEnc||'').split(',').filter(Boolean);
@@ -2679,6 +2713,7 @@ function openCalPopup(labelEnc, descEnc, tagsEnc, trackEnc, dateEnc, idEnc, type
   const date    = decodeURIComponent(dateEnc||'');
   const id      = decodeURIComponent(idEnc||'');
   const trackId = decodeURIComponent(trackIdEnc||'');
+  const who     = decodeURIComponent(whoEnc||'');
 
   calPopupCtx = {type, id, trackId};
 
@@ -2687,13 +2722,16 @@ function openCalPopup(labelEnc, descEnc, tagsEnc, trackEnc, dateEnc, idEnc, type
   document.getElementById('cp-desc').textContent = desc || '';
   document.getElementById('cp-tags').innerHTML = tags.map(t =>
     `<span class="badge badge-gray">${t}</span>`).join('');
-  document.getElementById('cp-track').textContent = track ? `Трек: ${track}` : '';
+
+  // Show track + who together
+  const meta = [track, who ? `Отв: ${who}` : ''].filter(Boolean).join(' · ');
+  document.getElementById('cp-track').textContent = meta;
 
   // Show/hide done button only for tasks
   const doneBtn = document.getElementById('cp-done-btn');
   if (type === 'deadline' && trackId) {
-    const track = DATA.tracks.find(t => t.id === trackId);
-    const task = track ? track.tasks.find(t => t.id === id) : null;
+    const trackObj = DATA.tracks.find(t => t.id === trackId);
+    const task = trackObj ? trackObj.tasks.find(t => t.id === id) : null;
     const isDone = task ? task.done : false;
     const toggle = document.getElementById('cp-toggle-track');
     toggle.className = 'ios-toggle' + (isDone ? ' on' : '');
@@ -2727,9 +2765,8 @@ function calPopupToggleDone() {
   if (!calPopupCtx || calPopupCtx.type !== 'deadline') return;
   const {trackId, id} = calPopupCtx;
   toggleTask(trackId, id);
-  // animate toggle then close
-  const track = DATA.tracks.find(t => t.id === trackId);
-  const task = track ? track.tasks.find(t => t.id === id) : null;
+  const trackObj = DATA.tracks.find(t => t.id === trackId);
+  const task = trackObj ? trackObj.tasks.find(t => t.id === id) : null;
   const toggle = document.getElementById('cp-toggle-track');
   if (toggle && task) toggle.className = 'ios-toggle' + (task.done ? ' on' : '');
   setTimeout(() => {
