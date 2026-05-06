@@ -552,6 +552,102 @@ body {
 }
 .filter-search:focus { border-color: var(--text); }
 
+/* SUBTASKS */
+.subtask-list { padding: 4px 0 6px 42px; }
+.subtask-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 4px 14px 4px 0;
+  border-bottom: 1px solid var(--border);
+}
+.subtask-row:last-child { border-bottom: none; }
+.subtask-cb {
+  width: 13px; height: 13px; border-radius: 3px;
+  border: 1.5px solid var(--border2); flex-shrink: 0;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  transition: all .15s;
+}
+.subtask-cb.done { background: var(--teal); border-color: var(--teal); }
+.subtask-cb.done::after {
+  content: ''; display: block; width: 6px; height: 4px;
+  border-left: 1.5px solid white; border-bottom: 1.5px solid white;
+  transform: rotate(-45deg) translate(1px,-1px);
+}
+.subtask-text { font-size: 12px; color: var(--text2); flex: 1; }
+.subtask-text.done { text-decoration: line-through; color: var(--text3); }
+.subtask-toggle {
+  font-size: 10px; color: var(--text3); cursor: pointer;
+  padding: 1px 4px; border-radius: 3px; margin-left: 4px;
+  transition: background .1s;
+}
+.subtask-toggle:hover { background: var(--surface2); color: var(--text); }
+
+/* TRACK DESCRIPTION BLOCK */
+.track-desc-block {
+  background: var(--surface2); border-radius: var(--radius);
+  padding: 12px 14px; margin-bottom: 14px;
+  border: 1px solid var(--border);
+}
+.track-desc-label {
+  font-size: 10px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--text3); margin-bottom: 6px;
+}
+.track-desc-area {
+  width: 100%; border: none; background: transparent;
+  font-family: 'Geologica', sans-serif; font-size: 13px;
+  color: var(--text); resize: none; outline: none; line-height: 1.5;
+  min-height: 60px;
+}
+.track-desc-area::placeholder { color: var(--text3); }
+
+/* TRACK BUDGET BLOCK */
+.track-budget-row {
+  display: flex; gap: 10px; align-items: center;
+  padding: 8px 14px; background: var(--surface);
+  border-top: 1px solid var(--border); border-radius: 0 0 var(--radius) var(--radius);
+}
+.track-budget-label { font-size: 11px; color: var(--text3); font-weight: 500; }
+.track-budget-input {
+  border: 1px solid var(--border2); border-radius: 4px;
+  padding: 3px 8px; font-family: 'Geologica', sans-serif;
+  font-size: 12px; color: var(--text); width: 100px; outline: none;
+  background: var(--surface);
+}
+.track-budget-input:focus { border-color: var(--text); }
+
+/* RESULT FIELD */
+.task-result {
+  font-size: 11px; color: var(--teal); margin-top: 3px;
+  display: flex; align-items: center; gap: 4px;
+}
+.task-result-input {
+  border: none; border-bottom: 1px dashed var(--border2);
+  background: transparent; font-family: 'Geologica', sans-serif;
+  font-size: 11px; color: var(--teal); outline: none; flex: 1;
+  padding: 1px 2px;
+}
+.task-result-input:focus { border-bottom-color: var(--teal); }
+.task-result-input::placeholder { color: var(--text3); }
+
+/* STICKY TABLE HEADER */
+.sticky-table { border-collapse: collapse; width: 100%; }
+.sticky-table thead th {
+  position: sticky; top: 0; z-index: 2;
+  background: var(--surface);
+  box-shadow: 0 1px 0 var(--border);
+}
+
+/* DATE PICKER STYLING */
+input[type="date"].form-input {
+  cursor: pointer;
+}
+
+/* INVENTORY FILTER IN HEADER */
+.inv-header-filter {
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 12px; border-bottom: 1px solid var(--border);
+  background: var(--surface2); flex-wrap: wrap;
+}
+
 /* HEADER ACTIONS */
 .header-actions { display: flex; gap: 8px; align-items: center; }
 
@@ -907,6 +1003,7 @@ body {
   <div class="nav-item" onclick="nav('apt')"><span class="nav-icon">🔑</span> Квартира Аллы</div>
   <div class="nav-item" onclick="nav('medical')"><span class="nav-icon">🏥</span> Медицина</div>
   <div class="nav-item" onclick="nav('travel')"><span class="nav-icon">✈</span> Поездки</div>
+  <div class="nav-item" onclick="nav('car')"><span class="nav-icon">🚗</span> Продажа машины</div>
 
   <div class="sidebar-footer">
     <button class="btn-sm" onclick="importData()">↑ Импорт</button>
@@ -937,6 +1034,8 @@ body {
     <button class="mobile-nav-item" onclick="mobileNav('visa',this)"><span class="mobile-nav-icon">🛂</span><span class="mobile-nav-label">Визы</span></button>
     <button class="mobile-nav-item" onclick="mobileNav('apt',this)"><span class="mobile-nav-icon">🔑</span><span class="mobile-nav-label">Квартира</span></button>
     <button class="mobile-nav-item" onclick="mobileNav('medical',this)"><span class="mobile-nav-icon">🏥</span><span class="mobile-nav-label">Медицина</span></button>
+    <button class="mobile-nav-item" onclick="mobileNav('travel',this)"><span class="mobile-nav-icon">✈</span><span class="mobile-nav-label">Поездки</span></button>
+    <button class="mobile-nav-item" onclick="mobileNav('car',this)"><span class="mobile-nav-icon">🚗</span><span class="mobile-nav-label">Машина</span></button>
     <button class="mobile-nav-item" onclick="mobileNav('budget',this)"><span class="mobile-nav-icon">💰</span><span class="mobile-nav-label">Бюджет</span></button>
     <button class="mobile-nav-item" onclick="mobileNav('risks',this)"><span class="mobile-nav-icon">⚡</span><span class="mobile-nav-label">Риски</span></button>
   </div>
@@ -1045,6 +1144,7 @@ body {
 <div id="page-apt" class="page"></div>
 <div id="page-medical" class="page"></div>
 <div id="page-travel" class="page"></div>
+<div id="page-car" class="page"></div>
 <div id="page-budget" class="page"></div>
 
 </main>
@@ -1150,7 +1250,7 @@ const DEFAULT_DATA = {
       ]
     },
     {
-      id: 'school', name: 'Школа Пхукет', deadline: '1 сентября', risk: 'high',
+      id: 'school', name: 'Школа Пхукет', deadline: '1 сентября', risk: 'high', description: '', budget: 0, budgetSpent: 0,
       tasks: [
         {id:'sc1',text:'Запросить список документов для зачисления',done:false,who:'Алёна',deadline:'15 мая',urgent:true},
         {id:'sc2',text:'Уточнить точную дату начала занятий',done:false,who:'Алёна',deadline:'15 мая',urgent:true},
@@ -1191,13 +1291,13 @@ const DEFAULT_DATA = {
       ]
     },
     {
-      id: 'apt', name: 'Квартира Аллы', deadline: 'до вылета', risk: 'high',
+      id: 'apt', name: 'Квартира Аллы', deadline: 'до вылета', risk: 'high', description: '', budget: 0, budgetSpent: 0,
       tasks: [
-        {id:'ap1',text:'Принять квартиру от мамы (акт + фото)',done:false,who:'Алла',deadline:'15 июля',blockedBy:'Мама съезжает до 15 июля'},
+        {id:'ap1',text:'Принять квартиру от мамы (акт + фото)',done:false,who:'Алла',deadline:'15 июля',blockedBy:'Мама съезжает до 15 июля',subtasks:[{id:'ap1s1',text:'Проверить счётчики',done:false},{id:'ap1s2',text:'Сфотографировать каждую комнату',done:false},{id:'ap1s3',text:'Составить акт приёма-передачи',done:false}]},
         {id:'ap2',text:'Клининг после выезда мамы',done:false,who:'Алёна',deadline:'июль',blockedBy:'Приёмка квартиры (ap1)'},
         {id:'ap3',text:'Проверить сантехнику, розетки, окна',done:false,who:'Алёна',deadline:'июль'},
-        {id:'ap4',text:'Мелкий ремонт (что нужно)',done:false,who:'Алёна',deadline:'июль'},
-        {id:'ap5',text:'Докупить минимум мебели под аренду',done:false,who:'Алёна+Алла',deadline:'июль'},
+        {id:'ap4',text:'Мелкий ремонт (что нужно)',done:false,who:'Алёна',deadline:'июль',subtasks:[{id:'ap4s1',text:'Розетки и выключатели',done:false},{id:'ap4s2',text:'Смесители и сантехника',done:false},{id:'ap4s3',text:'Дверные ручки и замки',done:false},{id:'ap4s4',text:'Уплотнители окон',done:false}]},
+        {id:'ap5',text:'Докупить минимум мебели под аренду',done:false,who:'Алёна+Алла',deadline:'июль',subtasks:[{id:'ap5s1',text:'Кровать/диван в спальню',done:false},{id:'ap5s2',text:'Стол и стулья',done:false},{id:'ap5s3',text:'Шкаф',done:false},{id:'ap5s4',text:'Холодильник (если нет)',done:false},{id:'ap5s5',text:'Стиральная машина (если нет)',done:false}]},
         {id:'ap6',text:'Профессиональные фото квартиры',done:false,who:'Алёна',deadline:'август'},
         {id:'ap7',text:'Разместить объявление (ЦИАН/Авито)',done:false,who:'Алёна',deadline:'август'},
         {id:'ap8',text:'Проверить условия ипотеки на сдачу',done:false,who:'Алла',deadline:'июль'},
@@ -1230,6 +1330,21 @@ const DEFAULT_DATA = {
         {id:'tr5',text:'Москва→Самара/Тольятти — только если не перегруз',done:false,who:'Алёна+Алла',deadline:'июль',optional:true},
         {id:'tr6',text:'Купить билеты Москва→Пхукет (4 чел)',done:false,who:'Алёна',deadline:'июль',urgent:true},
         {id:'tr7',text:'Решить судьбу машины (продать/оставить/кому)',done:false,who:'Алёна',deadline:'июль'},
+      ]
+    },
+    {
+      id: 'car', name: 'Продажа машины', deadline: 'до вылета', risk: 'med', description: '',
+      tasks: [
+        {id:'car1',text:'Оценить рыночную стоимость',done:false,who:'Алёна',deadline:'июнь'},
+        {id:'car2',text:'Предпродажная подготовка (мойка, химчистка)',done:false,who:'Алёна',deadline:'июнь'},
+        {id:'car3',text:'Ремонт вмятины — решить: стоит ли',done:false,who:'Алёна',deadline:'июнь',optional:true},
+        {id:'car4',text:'Замена стекла — решить: стоит ли',done:false,who:'Алёна',deadline:'июнь',optional:true},
+        {id:'car5',text:'Наклеить чёрную плёнку на крышу',done:false,who:'Алёна',deadline:'июнь'},
+        {id:'car6',text:'Сделать хорошие фото для объявления',done:false,who:'Алёна',deadline:'июнь'},
+        {id:'car7',text:'Разместить на Авито / Авто.ру',done:false,who:'Алёна',deadline:'июнь'},
+        {id:'car8',text:'Решить: продаём сами или сдаём в салон',done:false,who:'Алёна+Алла',deadline:'июнь'},
+        {id:'car9',text:'Доверенность (если продаёт не владелец)',done:false,who:'Алла',deadline:'июль'},
+        {id:'car10',text:'Снять с учёта / оформить сделку',done:false,who:'Алёна',deadline:'июль'},
       ]
     },
   ],
@@ -1514,7 +1629,7 @@ function editTimelineItem(id) {
     <div class="form-row">
       <div class="form-group">
         <label class="form-label">Дата</label>
-        <input class="form-input" id="m-date" value="${item.date||''}">
+        <input class="form-input" id="m-date" type="date" min="2026-05-01" max="2026-09-30" value="${dateToISO(item.date||'')}">
       </div>
       <div class="form-group">
         <label class="form-label">Цвет метки</label>
@@ -1592,9 +1707,12 @@ function renderTaskPage(trackId) {
   const track = DATA.tracks.find(t => t.id === trackId);
   if (!track) return;
   const el = document.getElementById('page-' + trackId);
+  if (!el) return;
 
   const done = track.tasks.filter(t=>t.done).length;
   const pct = track.tasks.length ? Math.round(done/track.tasks.length*100) : 0;
+  const hasDesc   = ['school','apt'].includes(trackId);
+  const hasBudget = ['school','apt'].includes(trackId);
 
   const MONTHS_SORT = {
     'мая':5,'июня':6,'июля':7,'августа':8,'сентября':9,'октября':10,
@@ -1602,32 +1720,102 @@ function renderTaskPage(trackId) {
   };
   function taskSortKey(task) {
     if (!task.deadline) return 99999;
-    const dl = task.deadline.trim();
-    const m = dl.match(/(\d{1,2})\s*(мая|июня|июля|августа|сентября|октября|ноября|декабря|января|февраля|марта|апреля)/i);
-    if (m) return (MONTHS_SORT[m[2].toLowerCase()] || 0) * 100 + parseInt(m[1]);
+    const m = task.deadline.trim().match(/(\d{1,2})\s*(мая|июня|июля|августа|сентября|октября|ноября|декабря|января|февраля|марта|апреля)/i);
+    if (m) return (MONTHS_SORT[m[2].toLowerCase()]||0)*100 + parseInt(m[1]);
     return 99998;
   }
-  const sortedTasks = [...track.tasks].sort((a, b) => {
+  const sortedTasks = [...track.tasks].sort((a,b) => {
     if (a.done !== b.done) return a.done ? 1 : -1;
     return taskSortKey(a) - taskSortKey(b);
   });
 
-  const tasksHtml = sortedTasks.map((task,i) => `
+  // Description block (school + apt)
+  const descBlock = hasDesc ? `
+    <div class="track-desc-block">
+      <div class="track-desc-label">📋 Описание и собранная информация</div>
+      <textarea class="track-desc-area" id="desc-${trackId}" placeholder="Сюда записывай всё важное по этому треку — контакты, договорённости, даты, суммы..."
+        onblur="saveTrackDesc('${trackId}')">${track.description||''}</textarea>
+    </div>` : '';
+
+  // Budget block (school + apt)
+  const budgetBlock = hasBudget ? `
+    <div style="display:flex;gap:16px;margin-bottom:14px">
+      <div class="track-desc-block" style="flex:1;margin-bottom:0">
+        <div class="track-desc-label">💰 Бюджет</div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <div>
+            <div style="font-size:10px;color:var(--text3);margin-bottom:2px">План (₽)</div>
+            <input class="track-budget-input" type="number" id="budget-plan-${trackId}" value="${track.budget||''}" placeholder="0"
+              onblur="saveTrackBudget('${trackId}')">
+          </div>
+          <div>
+            <div style="font-size:10px;color:var(--text3);margin-bottom:2px">Потрачено (₽)</div>
+            <input class="track-budget-input" type="number" id="budget-spent-${trackId}" value="${track.budgetSpent||''}" placeholder="0"
+              onblur="saveTrackBudget('${trackId}')">
+          </div>
+          ${(track.budget&&track.budgetSpent) ? `<div style="margin-top:14px">
+            <div style="background:var(--surface2);border-radius:3px;height:6px;width:120px;overflow:hidden">
+              <div style="width:${Math.min(100,Math.round(track.budgetSpent/track.budget*100))}%;height:100%;background:${track.budgetSpent>track.budget?'var(--red)':'var(--teal)'};border-radius:3px"></div>
+            </div>
+            <div style="font-size:10px;color:var(--text3);margin-top:2px">${Math.round(track.budgetSpent/track.budget*100)}% использовано</div>
+          </div>` : ''}
+        </div>
+      </div>
+    </div>` : '';
+
+  const tasksHtml = sortedTasks.map(task => {
+    // Subtasks
+    const subtasks = task.subtasks||[];
+    const subDone  = subtasks.filter(s=>s.done).length;
+    const subHtml  = subtasks.length ? `
+      <div class="subtask-list" id="sub-${task.id}">
+        ${subtasks.map(sub => `
+          <div class="subtask-row">
+            <div class="subtask-cb ${sub.done?'done':''}" onclick="toggleSubtask('${trackId}','${task.id}','${sub.id}')"></div>
+            <span class="subtask-text ${sub.done?'done':''}">${sub.text}</span>
+            <button class="icon-btn" style="font-size:10px" onclick="deleteSubtask('${trackId}','${task.id}','${sub.id}')">✕</button>
+          </div>`).join('')}
+        <div class="subtask-row">
+          <span style="width:13px;flex-shrink:0"></span>
+          <input class="add-input" style="font-size:12px" placeholder="+ подзадача..." id="sub-input-${task.id}"
+            onkeydown="if(event.key==='Enter')quickAddSubtask('${trackId}','${task.id}')">
+        </div>
+      </div>` : `
+      <div class="subtask-list" id="sub-${task.id}" style="display:none">
+        <div class="subtask-row">
+          <span style="width:13px;flex-shrink:0"></span>
+          <input class="add-input" style="font-size:12px" placeholder="+ подзадача..." id="sub-input-${task.id}"
+            onkeydown="if(event.key==='Enter')quickAddSubtask('${trackId}','${task.id}')">
+        </div>
+      </div>`;
+
+    return `
     <div class="task-row" id="task-${task.id}">
       <div class="task-cb ${task.done?'done':''}" onclick="toggleTask('${trackId}','${task.id}')"></div>
       <div class="task-content">
-        <div class="task-text ${task.done?'done':''}">${task.text}${task.optional?` <span class="badge badge-gray" style="margin-left:4px;font-size:10px">опционально</span>`:''}${task.urgent&&!task.done?` <span class="badge badge-red" style="margin-left:4px;font-size:10px">срочно</span>`:''}</div>
+        <div class="task-text ${task.done?'done':''}">${task.text}
+          ${task.optional?`<span class="badge badge-gray" style="margin-left:4px;font-size:10px">опционально</span>`:''}
+          ${task.urgent&&!task.done?`<span class="badge badge-red" style="margin-left:4px;font-size:10px">срочно</span>`:''}
+          ${subtasks.length?`<span class="subtask-toggle" onclick="toggleSubtaskList('${task.id}')">${subDone}/${subtasks.length} подзадач ▾</span>`:''}
+          <span class="subtask-toggle" onclick="showSubInput('${task.id}')">+ подзадача</span>
+        </div>
         <div class="task-meta">
           ${task.deadline?`<span class="task-deadline ${task.urgent&&!task.done?'urgent':''}">${task.deadline}</span>`:''}
           ${task.who?`<span class="task-who">· ${task.who}</span>`:''}
           ${task.blockedBy&&!task.done?`<span class="dep-badge">⛔ ${task.blockedBy}</span>`:''}
         </div>
+        ${task.done ? `<div class="task-result">
+          ✓ <input class="task-result-input" placeholder="Результат..." value="${(task.result||'').replace(/"/g,'&quot;')}"
+            onblur="saveTaskResult('${trackId}','${task.id}',this.value)">
+        </div>` : ''}
+        ${subHtml}
       </div>
       <div class="task-actions">
         <button class="icon-btn" onclick="editTask('${trackId}','${task.id}')" title="Редактировать">✎</button>
         <button class="icon-btn" onclick="deleteTask('${trackId}','${task.id}')" title="Удалить" style="color:var(--text3)">✕</button>
       </div>
-    </div>`).join('');
+    </div>`;
+  }).join('');
 
   el.innerHTML = `
     <div class="page-header">
@@ -1643,7 +1831,13 @@ function renderTaskPage(trackId) {
     <div style="background:var(--surface2);border-radius:4px;height:6px;margin-bottom:16px;overflow:hidden">
       <div style="width:${pct}%;height:100%;background:${pct===100?'var(--green)':pct>50?'var(--teal)':'var(--amber)'};border-radius:4px;transition:width .3s"></div>
     </div>
-    <div class="card" style="overflow:hidden">
+    ${descBlock}
+    ${budgetBlock}
+    <div class="card" style="overflow:hidden;max-height:calc(100vh - 260px);overflow-y:auto">
+      <div style="position:sticky;top:0;background:var(--surface);z-index:2;border-bottom:2px solid var(--border2);padding:7px 14px;display:flex;align-items:center;gap:8px">
+        <span style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--text3)">Задачи</span>
+        <span style="font-size:11px;color:var(--text3)">${done}/${track.tasks.length}</span>
+      </div>
       ${tasksHtml}
       <div class="add-task-row">
         <span style="color:var(--text3);font-size:16px">+</span>
@@ -1652,6 +1846,69 @@ function renderTaskPage(trackId) {
         <button class="icon-btn" onclick="quickAdd('${trackId}')">→</button>
       </div>
     </div>`;
+}
+
+// Track description save
+function saveTrackDesc(trackId) {
+  const track = DATA.tracks.find(t=>t.id===trackId);
+  const el = document.getElementById('desc-'+trackId);
+  if (track && el) { track.description = el.value; saveData(); }
+}
+
+// Track budget save
+function saveTrackBudget(trackId) {
+  const track = DATA.tracks.find(t=>t.id===trackId);
+  const plan  = document.getElementById('budget-plan-'+trackId);
+  const spent = document.getElementById('budget-spent-'+trackId);
+  if (track) {
+    if (plan)  track.budget      = parseInt(plan.value)||0;
+    if (spent) track.budgetSpent = parseInt(spent.value)||0;
+    saveData();
+    renderTaskPage(trackId);
+  }
+}
+
+// Task result save
+function saveTaskResult(trackId, taskId, value) {
+  const track = DATA.tracks.find(t=>t.id===trackId);
+  const task  = track?.tasks.find(t=>t.id===taskId);
+  if (task) { task.result = value; saveData(); }
+}
+
+// Subtask toggle
+function toggleSubtaskList(taskId) {
+  const el = document.getElementById('sub-'+taskId);
+  if (el) el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+function showSubInput(taskId) {
+  const el = document.getElementById('sub-'+taskId);
+  if (el) { el.style.display = 'block'; const inp = document.getElementById('sub-input-'+taskId); if(inp) inp.focus(); }
+}
+
+function toggleSubtask(trackId, taskId, subId) {
+  const track = DATA.tracks.find(t=>t.id===trackId);
+  const task  = track?.tasks.find(t=>t.id===taskId);
+  const sub   = task?.subtasks?.find(s=>s.id===subId);
+  if (sub) { sub.done = !sub.done; saveData(); renderTaskPage(trackId); }
+}
+
+function deleteSubtask(trackId, taskId, subId) {
+  const track = DATA.tracks.find(t=>t.id===trackId);
+  const task  = track?.tasks.find(t=>t.id===taskId);
+  if (task?.subtasks) { task.subtasks = task.subtasks.filter(s=>s.id!==subId); saveData(); renderTaskPage(trackId); }
+}
+
+function quickAddSubtask(trackId, taskId) {
+  const input = document.getElementById('sub-input-'+taskId);
+  const text  = input?.value.trim();
+  if (!text) return;
+  const track = DATA.tracks.find(t=>t.id===trackId);
+  const task  = track?.tasks.find(t=>t.id===taskId);
+  if (!task) return;
+  if (!task.subtasks) task.subtasks = [];
+  task.subtasks.push({id:'s'+Date.now(), text, done:false});
+  saveData();
+  renderTaskPage(trackId);
 }
 
 function quickAdd(trackId) {
@@ -2007,31 +2264,25 @@ function openAddModal(type) {
           <input class="form-input" id="m-name" placeholder="Диван, холодильник...">
         </div>
         <div class="form-group">
-          <label class="form-label">Категория</label>
-          <input class="form-input" id="m-cat" placeholder="мебель, техника, одежда...">
-        </div>
-      </div>
-      <div class="form-row">
-        <div class="form-group">
-          <label class="form-label">Решение</label>
+          <label class="form-label">Что делаем</label>
           <select class="form-select" id="m-dest">
             ${Object.entries(DEST_CONFIG).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join('')}
           </select>
         </div>
+      </div>
+      <div class="form-row">
         <div class="form-group">
           <label class="form-label">Цена продажи (₽)</label>
           <input class="form-input" id="m-price" type="number" placeholder="0">
         </div>
-      </div>
-      <div class="form-row">
         <div class="form-group">
           <label class="form-label">План Б</label>
           <input class="form-input" id="m-planb" placeholder="если не продалось...">
         </div>
-        <div class="form-group">
-          <label class="form-label">Комментарий</label>
-          <input class="form-input" id="m-comment" placeholder="заметка...">
-        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Комментарий</label>
+        <input class="form-input" id="m-comment" placeholder="заметка...">
       </div>`;
   } else if (type === 'timeline') {
     document.getElementById('modal-title').textContent = 'Добавить событие';
@@ -2039,7 +2290,7 @@ function openAddModal(type) {
       <div class="form-row">
         <div class="form-group">
           <label class="form-label">Дата</label>
-          <input class="form-input" id="m-date" placeholder="15 июля">
+          <input class="form-input" id="m-date" type="date" min="2026-05-01" max="2026-09-30">
         </div>
         <div class="form-group">
           <label class="form-label">Цвет метки</label>
@@ -2173,7 +2424,8 @@ function saveModal() {
     renderRisks();
 
   } else if (type === 'timeline' || type === 'timeline-edit') {
-    const date = document.getElementById('m-date').value.trim();
+    const rawDate = document.getElementById('m-date').value.trim();
+    const date = rawDate.includes('-') ? isoToRu(rawDate) : rawDate; // support both formats
     const title = document.getElementById('m-title').value.trim();
     const desc = document.getElementById('m-desc').value.trim();
     const color = document.getElementById('m-color').value;
@@ -2191,14 +2443,23 @@ function saveModal() {
 
   } else if (type === 'inventory') {
     const name = document.getElementById('m-name').value.trim();
-    const cat = document.getElementById('m-cat').value.trim();
     const dest = document.getElementById('m-dest').value;
     const price = parseInt(document.getElementById('m-price').value)||0;
-    const planB = document.getElementById('m-planb').value.trim();
-    const comment = document.getElementById('m-comment').value.trim();
+    const planB = document.getElementById('m-planb')?.value.trim()||'';
+    const comment = document.getElementById('m-comment')?.value.trim()||'';
     if (!name) return;
     if (!DATA.inventory) DATA.inventory = [];
-    DATA.inventory.push({id:'i'+Date.now(), name, cat:cat||'прочее', dest, status:'todo', price, planB, comment});
+    DATA.inventory.push({id:'i'+Date.now(), name, dest, status:'todo', price, planB, comment});
+    saveData();
+    renderInventory();
+  } else if (type === 'inventory-edit') {
+    const item = DATA.inventory.find(i=>i.id===modalContext.id);
+    if (!item) return;
+    item.name    = document.getElementById('m-name').value.trim();
+    item.dest    = document.getElementById('m-dest').value;
+    item.price   = parseInt(document.getElementById('m-price').value)||0;
+    item.planB   = document.getElementById('m-planb').value.trim();
+    item.comment = document.getElementById('m-comment').value.trim();
     saveData();
     renderInventory();
   }
@@ -2252,6 +2513,7 @@ function renderPage(page) {
   else if (page === 'risks') renderRisks();
   else if (page === 'budget') renderBudget();
   else if (page === 'inventory') renderInventory();
+  else if (page === 'sell') renderSell();
   else {
     const track = DATA.tracks.find(t=>t.id===page);
     if (track) renderTaskPage(page);
@@ -2566,60 +2828,60 @@ function renderInventory() {
   const el = document.getElementById('page-inventory');
   if (!DATA.inventory) DATA.inventory = [];
 
+  const sorted = [...DATA.inventory].sort((a,b) => (a.status==='done'?1:0) - (b.status==='done'?1:0));
   const counts = {};
   Object.keys(DEST_CONFIG).forEach(k => counts[k] = DATA.inventory.filter(i=>i.dest===k).length);
   const total = DATA.inventory.length;
-
-  const filtered = invFilter === 'all' ? DATA.inventory : DATA.inventory.filter(i => i.dest === invFilter);
-
-  const filters = `<div class="filter-row">
-    <span class="filter-chip ${invFilter==='all'?'active':''}" onclick="setInvFilter('all')">Все (${total})</span>
-    ${Object.entries(DEST_CONFIG).map(([k,v]) =>
-      `<span class="filter-chip ${invFilter===k?'active':''}" onclick="setInvFilter('${k}')">${v.label} (${counts[k]||0})</span>`
-    ).join('')}
-  </div>`;
+  const doneCount = DATA.inventory.filter(i=>i.status==='done').length;
+  const filtered = invFilter === 'all' ? sorted : sorted.filter(i => i.dest === invFilter);
 
   const rows = filtered.map(item => {
-    const dc = DEST_CONFIG[item.dest] || DEST_CONFIG.decide;
-    const sc = DONE_CONFIG[item.status] || DONE_CONFIG.todo;
-    return `<tr>
-      <td style="font-weight:500">${item.name}</td>
-      <td class="hide-mobile"><span style="font-size:12px;color:var(--text3)">${item.cat}</span></td>
-      <td><span class="inv-dest ${dc.cls}">${dc.label}</span></td>
-      <td class="hide-mobile">
+    const isDone = item.status === 'done';
+    return `<tr style="${isDone?'opacity:.5':''}">
+      <td style="font-weight:500;${isDone?'text-decoration:line-through;color:var(--text3)':''}">${item.name}</td>
+      <td>
         <select class="inline-select" onchange="updateInvDest('${item.id}',this.value)">
           ${Object.entries(DEST_CONFIG).map(([k,v])=>`<option value="${k}" ${item.dest===k?'selected':''}>${v.label}</option>`).join('')}
         </select>
       </td>
       <td class="hide-mobile">${item.price ? item.price.toLocaleString('ru')+' ₽' : '—'}</td>
       <td class="hide-mobile" style="font-size:12px;color:var(--text3)">${item.planB||'—'}</td>
-      <td class="hide-mobile" style="font-size:12px;color:var(--text3);max-width:160px">${item.comment||''}</td>
+      <td class="hide-mobile" style="font-size:12px;color:var(--text3);max-width:140px">${item.comment||''}</td>
       <td>
         <select class="inline-select" onchange="updateInvStatus('${item.id}',this.value)">
           ${Object.entries(DONE_CONFIG).map(([k,v])=>`<option value="${k}" ${item.status===k?'selected':''}>${v.label}</option>`).join('')}
         </select>
       </td>
-      <td><button class="icon-btn" onclick="deleteInvItem('${item.id}')">✕</button></td>
+      <td style="white-space:nowrap">
+        <button class="icon-btn" onclick="editInvItem('${item.id}')">✎</button>
+        <button class="icon-btn" onclick="deleteInvItem('${item.id}')">✕</button>
+      </td>
     </tr>`;
   }).join('');
 
   el.innerHTML = `
     <div class="page-header">
       <div><div class="page-title">🗃 Реестр вещей</div>
-      <div class="page-sub">${total} позиций · куда везти каждую вещь</div></div>
+      <div class="page-sub">${total} позиций · выполнено ${doneCount}</div></div>
       <button class="btn btn-dark" onclick="openAddModal('inventory')">+ Вещь</button>
     </div>
-    ${filters}
-    <div class="card" style="overflow:auto">
-      <table class="inv-table">
+    <div class="filter-row" style="margin-bottom:12px">
+      <span class="filter-chip ${invFilter==='all'?'active':''}" onclick="setInvFilter('all')">Все (${total})</span>
+      ${Object.entries(DEST_CONFIG).map(([k,v]) =>
+        `<span class="filter-chip ${invFilter===k?'active':''}" onclick="setInvFilter('${k}')">${v.label} (${counts[k]||0})</span>`
+      ).join('')}
+    </div>
+    <div class="card" style="overflow:auto;max-height:calc(100vh - 240px)">
+      <table class="inv-table sticky-table">
         <thead><tr>
-          <th>Вещь</th><th class="hide-mobile">Категория</th><th>Решение</th><th class="hide-mobile">Изменить</th>
-          <th class="hide-mobile">Цена</th><th class="hide-mobile">План Б</th><th class="hide-mobile">Комментарий</th><th>Статус</th><th></th>
+          <th>Вещь</th><th>Что делаем</th>
+          <th class="hide-mobile">Цена</th><th class="hide-mobile">План Б</th>
+          <th class="hide-mobile">Комментарий</th><th>Статус</th><th></th>
         </tr></thead>
-        <tbody>${rows || '<tr><td colspan="9" style="text-align:center;padding:24px;color:var(--text3)">Нет вещей в этой категории</td></tr>'}</tbody>
+        <tbody>${rows || '<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--text3)">Нет вещей в этой категории</td></tr>'}</tbody>
       </table>
     </div>
-    <div style="margin-top:10px;padding:10px 0">
+    <div style="margin-top:10px">
       <div class="add-task-row card" style="border-radius:var(--radius)">
         <span style="color:var(--text3);font-size:16px">+</span>
         <input class="add-input" placeholder="Быстро добавить вещь..." id="quick-inv"
@@ -2629,6 +2891,41 @@ function renderInventory() {
     </div>`;
 }
 
+function editInvItem(id) {
+  const item = DATA.inventory.find(i=>i.id===id);
+  if (!item) return;
+  modalContext = {type:'inventory-edit', id};
+  document.getElementById('modal-title').textContent = 'Редактировать вещь';
+  document.getElementById('modal-body').innerHTML = `
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Название</label>
+        <input class="form-input" id="m-name" value="${item.name.replace(/"/g,'&quot;')}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Что делаем</label>
+        <select class="form-select" id="m-dest">
+          ${Object.entries(DEST_CONFIG).map(([k,v])=>`<option value="${k}" ${item.dest===k?'selected':''}>${v.label}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Цена (₽)</label>
+        <input class="form-input" id="m-price" type="number" value="${item.price||''}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">План Б</label>
+        <input class="form-input" id="m-planb" value="${(item.planB||'').replace(/"/g,'&quot;')}">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Комментарий</label>
+      <input class="form-input" id="m-comment" value="${(item.comment||'').replace(/"/g,'&quot;')}">
+    </div>`;
+  document.getElementById('modal').classList.add('open');
+}
+
 function setInvFilter(f) {
   invFilter = f;
   renderInventory();
@@ -2636,12 +2933,24 @@ function setInvFilter(f) {
 
 function updateInvDest(id, dest) {
   const item = DATA.inventory.find(i=>i.id===id);
-  if (item) { item.dest = dest; saveData(); renderInventory(); renderDashboard(); }
+  if (item) {
+    item.dest = dest;
+    saveData();
+    renderInventory();
+    if (currentPage === 'sell') renderSell();
+    renderDashboard();
+  }
 }
 
 function updateInvStatus(id, status) {
   const item = DATA.inventory.find(i=>i.id===id);
-  if (item) { item.status = status; saveData(); }
+  if (item) {
+    item.status = status;
+    saveData();
+    if (currentPage === 'sell') renderSell();
+    else if (currentPage === 'inventory') renderInventory();
+    renderDashboard();
+  }
 }
 
 function deleteInvItem(id) {
@@ -2656,6 +2965,91 @@ function quickAddInv() {
   DATA.inventory.push({id:'i'+Date.now(), name, cat:'прочее', dest:'decide', status:'todo', price:0, planB:'', comment:''});
   input.value = '';
   saveData(); renderInventory();
+}
+
+// ============================================================
+// DATE HELPERS
+// ============================================================
+const MONTHS_ISO = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+function dateToISO(ruDate) {
+  if (!ruDate) return '';
+  const m = ruDate.match(/(\d+)\s+(января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря)/i);
+  if (!m) return '';
+  const month = MONTHS_ISO.indexOf(m[2].toLowerCase()) + 1;
+  return `2026-${String(month).padStart(2,'0')}-${String(parseInt(m[1])).padStart(2,'0')}`;
+}
+function isoToRu(iso) {
+  if (!iso) return '';
+  const [y,m,d] = iso.split('-');
+  const month = MONTHS_ISO[parseInt(m)-1];
+  return `${parseInt(d)} ${month}`;
+}
+
+// ============================================================
+// SELL — synced from inventory
+// ============================================================
+function renderSell() {
+  const el = document.getElementById('page-sell');
+  if (!el) return;
+  if (!DATA.inventory) DATA.inventory = [];
+
+  const sellItems = DATA.inventory.filter(i => i.dest === 'sell');
+  const earned = sellItems.filter(i=>i.status==='done').reduce((s,i)=>s+(i.price||0),0);
+  const potential = sellItems.reduce((s,i)=>s+(i.price||0),0);
+  const sold = sellItems.filter(i=>i.status==='done').length;
+
+  const rows = sellItems.map(item => {
+    const isDone = item.status === 'done';
+    return `<tr style="${isDone?'opacity:.5':''}">
+      <td style="font-weight:500;${isDone?'text-decoration:line-through;color:var(--text3)':''}">${item.name}</td>
+      <td style="text-align:right;font-weight:600">${item.price?item.price.toLocaleString('ru')+' ₽':'—'}</td>
+      <td style="font-size:12px;color:var(--text3)">${item.planB||'—'}</td>
+      <td style="font-size:12px;color:var(--text3)">${item.comment||''}</td>
+      <td>
+        <select class="inline-select" onchange="updateInvStatus('${item.id}',this.value);renderSell()">
+          ${Object.entries(DONE_CONFIG).map(([k,v])=>`<option value="${k}" ${item.status===k?'selected':''}>${v.label}</option>`).join('')}
+        </select>
+      </td>
+    </tr>`;
+  }).join('');
+
+  el.innerHTML = `
+    <div class="page-header">
+      <div><div class="page-title">🏷 Продажи в Анапе</div>
+      <div class="page-sub">Синхронизируется с Реестром вещей</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px">
+      <div class="stat-card">
+        <div class="stat-label">Позиций на продаже</div>
+        <div class="stat-value">${sellItems.length}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Продано</div>
+        <div class="stat-value" style="color:var(--green)">${sold}</div>
+        <div class="stat-sub">из ${sellItems.length}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Выручка</div>
+        <div class="stat-value" style="color:var(--teal)">${earned.toLocaleString('ru')} ₽</div>
+        <div class="stat-sub">из ${potential.toLocaleString('ru')} ₽</div>
+      </div>
+    </div>
+    ${sellItems.length === 0 ? `<div class="card empty">Нет вещей с решением «Продать». Добавь в Реестр вещей.</div>` : `
+    <div class="card" style="overflow:auto;max-height:calc(100vh - 280px)">
+      <table class="sticky-table" style="width:100%;border-collapse:collapse">
+        <thead><tr>
+          <th style="text-align:left;font-size:10px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--text3);padding:8px 12px;border-bottom:1px solid var(--border)">Вещь</th>
+          <th style="text-align:right;font-size:10px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--text3);padding:8px 12px;border-bottom:1px solid var(--border)">Цена</th>
+          <th style="text-align:left;font-size:10px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--text3);padding:8px 12px;border-bottom:1px solid var(--border)" class="hide-mobile">План Б</th>
+          <th style="text-align:left;font-size:10px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--text3);padding:8px 12px;border-bottom:1px solid var(--border)" class="hide-mobile">Комментарий</th>
+          <th style="text-align:left;font-size:10px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--text3);padding:8px 12px;border-bottom:1px solid var(--border)">Статус</th>
+        </tr></thead>
+        <tbody style="font-size:13px">${rows}</tbody>
+      </table>
+    </div>`}
+    <div style="margin-top:10px;font-size:12px;color:var(--text3)">
+      Чтобы добавить вещь на продажу — открой Реестр вещей и выбери «Продать» в поле «Что делаем».
+    </div>`;
 }
 
 // ============================================================
@@ -2793,7 +3187,7 @@ const PAGE_TITLES_MOBILE = {
   timeline:'Таймлайн', risks:'Риски', inventory:'Вещи',
   anapa:'Анапа', sell:'Продажи', docs:'Документы', court:'Суд / Рома',
   school:'Школа', housing:'Жильё', visa:'Визы', apt:'Квартира',
-  medical:'Медицина', travel:'Поездки', budget:'Бюджет'
+  medical:'Медицина', travel:'Поездки', car:'Продажа машины', budget:'Бюджет'
 };
 
 function mobileNav(page, btn) {
