@@ -2863,7 +2863,10 @@ function renderInventory() {
     <div class="page-header">
       <div><div class="page-title">🗃 Реестр вещей</div>
       <div class="page-sub">${total} позиций · выполнено ${doneCount}</div></div>
-      <button class="btn btn-dark" onclick="openAddModal('inventory')">+ Вещь</button>
+      <div class="header-actions">
+        <button class="btn" onclick="syncFromSheets()" id="sync-btn">↻ Sheets</button>
+        <button class="btn btn-dark" onclick="openAddModal('inventory')">+ Вещь</button>
+      </div>
     </div>
     <div class="filter-row" style="margin-bottom:12px">
       <span class="filter-chip ${invFilter==='all'?'active':''}" onclick="setInvFilter('all')">Все (${total})</span>
@@ -3238,6 +3241,65 @@ function setupPWA() {
     `;
     const swBlob = new Blob([swCode], {type:'application/javascript'});
     navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(()=>{});
+  }
+}
+
+// ============================================================
+// GOOGLE SHEETS SYNC
+// ============================================================
+const SHEETS_URL = 'https://script.google.com/macros/s/AKfycbxpVHHQtBGDMZhhp8w8i5vYZRqqan_oYcRS2u5G-qEPbnhPAqUvKf9ndRlbtEN5Owxw/exec';
+
+async function syncFromSheets() {
+  const btn = document.getElementById('sync-btn');
+  if (btn) { btn.textContent = '↻ Загружаю...'; btn.disabled = true; }
+
+  try {
+    const resp = await fetch(SHEETS_URL);
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const names = await resp.json();
+
+    if (!Array.isArray(names) || names.length === 0) {
+      alert('Таблица пустая или данные не получены');
+      return;
+    }
+
+    if (!DATA.inventory) DATA.inventory = [];
+
+    let added = 0;
+    names.forEach(name => {
+      const exists = DATA.inventory.some(
+        i => i.name.trim().toLowerCase() === name.trim().toLowerCase()
+      );
+      if (!exists) {
+        DATA.inventory.push({
+          id: 'gs_' + Date.now() + '_' + Math.random().toString(36).slice(2,6),
+          name: name.trim(),
+          dest: 'decide',
+          status: 'todo',
+          price: 0,
+          planB: '',
+          comment: ''
+        });
+        added++;
+      }
+    });
+
+    saveData();
+    renderInventory();
+
+    if (btn) btn.textContent = '↻ Sheets';
+    // Show result
+    const msg = added > 0
+      ? `Добавлено ${added} новых вещей из таблицы.\nСуществующие записи не изменены.`
+      : `Все ${names.length} вещей уже есть в реестре — ничего не добавлено.`;
+    alert(msg);
+
+  } catch(e) {
+    if (btn) { btn.textContent = '↻ Sheets'; btn.disabled = false; }
+    alert('Ошибка подключения к Google Sheets:\n' + e.message +
+      '\n\nПроверьте, что веб-апп задеплоен с доступом "Все".');
+  } finally {
+    if (btn) btn.disabled = false;
   }
 }
 
