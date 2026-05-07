@@ -3247,16 +3247,32 @@ function setupPWA() {
 // ============================================================
 // GOOGLE SHEETS SYNC
 // ============================================================
-const SHEETS_URL = 'https://script.google.com/macros/s/AKfycbxpVHHQtBGDMZhhp8w8i5vYZRqqan_oYcRS2u5G-qEPbnhPAqUvKf9ndRlbtEN5Owxw/exec';
+const SHEETS_URL = 'https://script.google.com/macros/s/AKfycbwdbcoHUrYd8x19hj5wU7e83G_r4FEqjwcFaVog_qG6A651dp3MCCSVgN5wIz8Ye2U/exec';
 
-async function syncFromSheets() {
+function syncFromSheets() {
   const btn = document.getElementById('sync-btn');
   if (btn) { btn.textContent = '↻ Загружаю...'; btn.disabled = true; }
 
-  try {
-    const resp = await fetch(SHEETS_URL);
-    if (!resp.ok) throw new Error('HTTP ' + resp.status);
-    const names = await resp.json();
+  // JSONP — единственный способ обойти CORS для Apps Script с внешнего домена
+  const callbackName = 'sheetsCallback_' + Date.now();
+  const script = document.createElement('script');
+  script.src = SHEETS_URL + '?callback=' + callbackName;
+
+  const cleanup = () => {
+    if (script.parentNode) script.parentNode.removeChild(script);
+    delete window[callbackName];
+    if (btn) { btn.textContent = '↻ Sheets'; btn.disabled = false; }
+  };
+
+  // Timeout — если нет ответа за 10 сек
+  const timer = setTimeout(() => {
+    cleanup();
+    alert('Нет ответа от Google Sheets (таймаут 10 сек).\nПроверьте доступ к интернету.');
+  }, 10000);
+
+  window[callbackName] = function(names) {
+    clearTimeout(timer);
+    cleanup();
 
     if (!Array.isArray(names) || names.length === 0) {
       alert('Таблица пустая или данные не получены');
@@ -3287,20 +3303,19 @@ async function syncFromSheets() {
     saveData();
     renderInventory();
 
-    if (btn) btn.textContent = '↻ Sheets';
-    // Show result
     const msg = added > 0
       ? `Добавлено ${added} новых вещей из таблицы.\nСуществующие записи не изменены.`
       : `Все ${names.length} вещей уже есть в реестре — ничего не добавлено.`;
     alert(msg);
+  };
 
-  } catch(e) {
-    if (btn) { btn.textContent = '↻ Sheets'; btn.disabled = false; }
-    alert('Ошибка подключения к Google Sheets:\n' + e.message +
-      '\n\nПроверьте, что веб-апп задеплоен с доступом "Все".');
-  } finally {
-    if (btn) btn.disabled = false;
-  }
+  script.onerror = () => {
+    clearTimeout(timer);
+    cleanup();
+    alert('Ошибка загрузки скрипта.\nПроверьте что Apps Script задеплоен с доступом "Все".');
+  };
+
+  document.head.appendChild(script);
 }
 
 // ============================================================
