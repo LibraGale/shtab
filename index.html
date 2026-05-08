@@ -1174,12 +1174,15 @@ input[type="date"].form-input {
     <div class="cal-popup-desc" id="cp-desc"></div>
     <div class="cal-popup-tags" id="cp-tags"></div>
     <div class="cal-popup-track" id="cp-track"></div>
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;gap:8px">
       <button id="cp-done-btn" onclick="calPopupToggleDone()" style="display:none">
         <span class="ios-toggle" id="cp-toggle-track"></span>
         <span id="cp-done-label" style="font-size:12px;color:var(--text2);margin-left:8px">Выполнено</span>
       </button>
-      <button id="cp-edit-btn" onclick="calPopupEdit()" title="Редактировать" style="margin-left:auto;width:32px;height:32px;border-radius:8px;border:1px solid var(--border2);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text2);font-size:15px;transition:all .15s">✎</button>
+      <div style="display:flex;gap:6px;margin-left:auto">
+        <button id="cp-delete-btn" onclick="calPopupDelete()" title="Удалить" style="display:none;width:32px;height:32px;border-radius:8px;border:1px solid var(--red-border);background:var(--red-bg);cursor:pointer;display:none;align-items:center;justify-content:center;color:var(--red);font-size:14px;transition:all .15s">🗑</button>
+        <button id="cp-edit-btn" onclick="calPopupEdit()" title="Редактировать" style="width:32px;height:32px;border-radius:8px;border:1px solid var(--border2);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text2);font-size:15px;transition:all .15s">✎</button>
+      </div>
     </div>
   </div>
 </div>
@@ -2835,9 +2838,14 @@ function renderInventory() {
   const doneCount = DATA.inventory.filter(i=>i.status==='done').length;
   const filtered = invFilter === 'all' ? sorted : sorted.filter(i => i.dest === invFilter);
 
-  const rows = filtered.map(item => {
+  const rows = filtered.map((item, idx) => {
     const isDone = item.status === 'done';
+    const num = DATA.inventory.indexOf(item) + 1;
     return `<tr style="${isDone?'opacity:.5':''}">
+      <td style="text-align:center;color:var(--text3);font-size:11px;width:28px;padding:8px 4px">${num}</td>
+      <td style="width:28px;text-align:center;padding:8px 4px">
+        <div class="task-cb ${isDone?'done':''}" style="margin:0 auto" onclick="toggleInvDone('${item.id}')"></div>
+      </td>
       <td style="font-weight:500;${isDone?'text-decoration:line-through;color:var(--text3)':''}">${item.name}</td>
       <td>
         <select class="inline-select" onchange="updateInvDest('${item.id}',this.value)">
@@ -2847,7 +2855,7 @@ function renderInventory() {
       <td class="hide-mobile">${item.price ? item.price.toLocaleString('ru')+' ₽' : '—'}</td>
       <td class="hide-mobile" style="font-size:12px;color:var(--text3)">${item.planB||'—'}</td>
       <td class="hide-mobile" style="font-size:12px;color:var(--text3);max-width:140px">${item.comment||''}</td>
-      <td>
+      <td style="white-space:nowrap">
         <select class="inline-select" onchange="updateInvStatus('${item.id}',this.value)">
           ${Object.entries(DONE_CONFIG).map(([k,v])=>`<option value="${k}" ${item.status===k?'selected':''}>${v.label}</option>`).join('')}
         </select>
@@ -2877,11 +2885,13 @@ function renderInventory() {
     <div class="card" style="overflow:auto;max-height:calc(100vh - 240px)">
       <table class="inv-table sticky-table">
         <thead><tr>
+          <th style="width:28px;text-align:center">#</th>
+          <th style="width:28px"></th>
           <th>Вещь</th><th>Что делаем</th>
           <th class="hide-mobile">Цена</th><th class="hide-mobile">План Б</th>
           <th class="hide-mobile">Комментарий</th><th>Статус</th><th></th>
         </tr></thead>
-        <tbody>${rows || '<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--text3)">Нет вещей в этой категории</td></tr>'}</tbody>
+        <tbody>${rows || '<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--text3)">Нет вещей в этой категории</td></tr>'}</tbody>
       </table>
     </div>
     <div style="margin-top:10px">
@@ -2927,6 +2937,15 @@ function editInvItem(id) {
       <input class="form-input" id="m-comment" value="${(item.comment||'').replace(/"/g,'&quot;')}">
     </div>`;
   document.getElementById('modal').classList.add('open');
+}
+
+function toggleInvDone(id) {
+  const item = DATA.inventory.find(i=>i.id===id);
+  if (!item) return;
+  item.status = item.status === 'done' ? 'todo' : 'done';
+  saveData();
+  renderInventory();
+  if (currentPage === 'sell') renderSell();
 }
 
 function setInvFilter(f) {
@@ -3001,14 +3020,17 @@ function renderSell() {
   const potential = sellItems.reduce((s,i)=>s+(i.price||0),0);
   const sold = sellItems.filter(i=>i.status==='done').length;
 
-  const rows = sellItems.map(item => {
+  const TH = 'text-align:left;font-size:10px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--text3);padding:8px 12px;border-bottom:1px solid var(--border);white-space:nowrap';
+
+  const rows = sellItems.map((item, idx) => {
     const isDone = item.status === 'done';
     return `<tr style="${isDone?'opacity:.5':''}">
-      <td style="font-weight:500;${isDone?'text-decoration:line-through;color:var(--text3)':''}">${item.name}</td>
-      <td style="text-align:right;font-weight:600">${item.price?item.price.toLocaleString('ru')+' ₽':'—'}</td>
-      <td style="font-size:12px;color:var(--text3)">${item.planB||'—'}</td>
-      <td style="font-size:12px;color:var(--text3)">${item.comment||''}</td>
-      <td>
+      <td style="text-align:center;color:var(--text3);font-size:11px;width:28px;padding:8px 4px 8px 12px">${idx+1}</td>
+      <td style="font-weight:500;padding:8px 12px;${isDone?'text-decoration:line-through;color:var(--text3)':''}">${item.name}</td>
+      <td style="text-align:right;font-weight:600;padding:8px 16px;white-space:nowrap">${item.price?item.price.toLocaleString('ru')+' ₽':'—'}</td>
+      <td class="hide-mobile" style="font-size:12px;color:var(--text3);padding:8px 12px">${item.planB||'—'}</td>
+      <td class="hide-mobile" style="font-size:12px;color:var(--text3);padding:8px 12px">${item.comment||''}</td>
+      <td style="padding:8px 12px">
         <select class="inline-select" onchange="updateInvStatus('${item.id}',this.value);renderSell()">
           ${Object.entries(DONE_CONFIG).map(([k,v])=>`<option value="${k}" ${item.status===k?'selected':''}>${v.label}</option>`).join('')}
         </select>
@@ -3041,11 +3063,12 @@ function renderSell() {
     <div class="card" style="overflow:auto;max-height:calc(100vh - 280px)">
       <table class="sticky-table" style="width:100%;border-collapse:collapse">
         <thead><tr>
-          <th style="text-align:left;font-size:10px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--text3);padding:8px 12px;border-bottom:1px solid var(--border)">Вещь</th>
-          <th style="text-align:right;font-size:10px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--text3);padding:8px 12px;border-bottom:1px solid var(--border)">Цена</th>
-          <th style="text-align:left;font-size:10px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--text3);padding:8px 12px;border-bottom:1px solid var(--border)" class="hide-mobile">План Б</th>
-          <th style="text-align:left;font-size:10px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--text3);padding:8px 12px;border-bottom:1px solid var(--border)" class="hide-mobile">Комментарий</th>
-          <th style="text-align:left;font-size:10px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--text3);padding:8px 12px;border-bottom:1px solid var(--border)">Статус</th>
+          <th style="${TH};width:28px;text-align:center">#</th>
+          <th style="${TH}">Вещь</th>
+          <th style="${TH};text-align:right">Цена</th>
+          <th style="${TH}" class="hide-mobile">План Б</th>
+          <th style="${TH}" class="hide-mobile">Комментарий</th>
+          <th style="${TH}">Статус</th>
         </tr></thead>
         <tbody style="font-size:13px">${rows}</tbody>
       </table>
@@ -3124,26 +3147,53 @@ function openCalPopup(labelEnc, descEnc, tagsEnc, trackEnc, dateEnc, idEnc, type
   const meta = [track, who ? `Отв: ${who}` : ''].filter(Boolean).join(' · ');
   document.getElementById('cp-track').textContent = meta;
 
-  // Show/hide done button only for tasks
+  // Show/hide done + delete buttons only for tasks
   const doneBtn = document.getElementById('cp-done-btn');
+  const deleteBtn = document.getElementById('cp-delete-btn');
   if (type === 'deadline' && trackId) {
     const trackObj = DATA.tracks.find(t => t.id === trackId);
     const task = trackObj ? trackObj.tasks.find(t => t.id === id) : null;
     const isDone = task ? task.done : false;
     const toggle = document.getElementById('cp-toggle-track');
     toggle.className = 'ios-toggle' + (isDone ? ' on' : '');
-    document.getElementById('cp-done-label').textContent = isDone ? 'Выполнено' : 'Выполнено';
     doneBtn.style.display = 'inline-flex';
     doneBtn.style.alignItems = 'center';
     doneBtn.style.background = 'none';
     doneBtn.style.border = 'none';
     doneBtn.style.cursor = 'pointer';
     doneBtn.style.padding = '0';
+    deleteBtn.style.display = 'flex';
+  } else if (type === 'event') {
+    doneBtn.style.display = 'none';
+    deleteBtn.style.display = 'flex';
   } else {
     doneBtn.style.display = 'none';
+    deleteBtn.style.display = 'none';
   }
 
   document.getElementById('cal-popup').classList.add('open');
+}
+
+function calPopupDelete() {
+  if (!calPopupCtx) return;
+  const ctx = {...calPopupCtx};
+  const label = document.getElementById('cp-title').textContent;
+  if (!confirm(`Удалить «${label}»?`)) return;
+  closeCalPopup();
+  if (ctx.type === 'event') {
+    DATA.timeline = DATA.timeline.filter(i => i.id !== ctx.id);
+    saveData();
+    renderTimeline();
+    renderCalendar();
+  } else if (ctx.type === 'deadline' && ctx.trackId) {
+    const track = DATA.tracks.find(t => t.id === ctx.trackId);
+    if (track) {
+      track.tasks = track.tasks.filter(t => t.id !== ctx.id);
+      saveData();
+      renderCalendar();
+      renderDashboard();
+    }
+  }
 }
 
 function calPopupEdit() {
