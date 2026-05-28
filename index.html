@@ -1006,7 +1006,8 @@ input[type="date"].form-input {
   <div class="nav-item" onclick="nav('car')"><span class="nav-icon">🚗</span> Продажа машины</div>
 
   <div class="sidebar-footer">
-    <button class="btn-sm" onclick="importData()">↑ Импорт</button>
+    <div id="sync-status" style="font-size:11px;color:var(--text3);padding:4px 4px;flex:1;text-align:center">↻ Загрузка...</div>
+    <button class="btn-sm" onclick="importData()">↑ JSON</button>
     <button class="btn-sm btn-primary" onclick="exportData()">↓ JSON</button>
   </div>
 </aside>
@@ -1015,6 +1016,7 @@ input[type="date"].form-input {
 <header class="mobile-header">
   <div class="mobile-header-title" id="mobile-title">Дэшборд</div>
   <div class="mobile-header-actions">
+    <span id="sync-status-mob" style="font-size:10px;color:var(--text3)"></span>
     <button class="mobile-icon-btn" onclick="exportData()" title="Скачать JSON">↓</button>
     <button class="mobile-icon-btn" onclick="importData()" title="Загрузить JSON">↑</button>
   </div>
@@ -1415,24 +1417,111 @@ let DATA = JSON.parse(JSON.stringify(DEFAULT_DATA));
 let currentPage = 'dashboard';
 let modalContext = null;
 
-function loadData() {
+// ============================================================
+// CLOUD SYNC — JSONBin.io
+// ============================================================
+const JSONBIN_ID  = '6a1831e921f9ee59d2951d5a';
+const JSONBIN_KEY = '$2a$10$nycc13zXikEdULQZFVPsae8nZyoY0PvZB4P91eKdwTFj5kAfLN2nC';
+const JSONBIN_URL = 'https://morning-cherry-3ff9.gjishkow.workers.dev';
+
+let saveTimer = null;      // debounce timer
+let isSaving  = false;
+let lastSaved = null;
+
+function setSyncStatus(status, text) {
+  const el  = document.getElementById('sync-status');
+  const mob = document.getElementById('sync-status-mob');
+  const colors = { ok:'var(--green)', saving:'var(--amber)', error:'var(--red)', idle:'var(--text3)' };
+  const color = colors[status] || colors.idle;
+  if (el)  { el.style.color  = color; el.textContent  = text; }
+  if (mob) { mob.style.color = color; mob.textContent = text; }
+}
+
+async function loadFromCloud() {
+  setSyncStatus('saving', '↻ Загрузка...');
+  try {
+    const resp = await fetch(JSONBIN_URL);
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const json = await resp.json();
+    const cloud = json.record;
+
+    // Merge: cloud wins, but keep DEFAULT_DATA structure if cloud is empty
+    if (cloud && (cloud.tracks?.length || cloud.inventory?.length || cloud.timeline?.length)) {
+      DATA = cloud;
+      // Migration guards
+      DATA.tracks.forEach(t => t.tasks.forEach(task => {
+        if (!task.who) task.who = '';
+        if (!task.blockedBy) task.blockedBy = '';
+        if (!task.subtasks) task.subtasks = [];
+      }));
+      if (!DATA.inventory) DATA.inventory = DEFAULT_DATA.inventory;
+      // Save to localStorage as cache
+      localStorage.setItem('pereezd2026', JSON.stringify(DATA));
+      setSyncStatus('ok', '✓ Синхронизировано');
+      lastSaved = new Date();
+    } else {
+      // Cloud empty — push local data up
+      loadFromLocal();
+      saveToCloud();
+    }
+  } catch(e) {
+    console.warn('Cloud load failed, using local:', e);
+    loadFromLocal();
+    setSyncStatus('error', '⚠ Офлайн — локальные данные');
+  }
+}
+
+function loadFromLocal() {
   const saved = localStorage.getItem('pereezd2026');
   if (saved) {
     try {
       DATA = JSON.parse(saved);
-      // Migration: ensure all tasks have who field
       DATA.tracks.forEach(t => t.tasks.forEach(task => {
-        if (task.who === undefined) task.who = '';
-        if (task.blockedBy === undefined) task.blockedBy = '';
+        if (!task.who) task.who = '';
+        if (!task.blockedBy) task.blockedBy = '';
+        if (!task.subtasks) task.subtasks = [];
       }));
-      // Migration: ensure inventory exists
       if (!DATA.inventory) DATA.inventory = DEFAULT_DATA.inventory;
     } catch(e) {}
   }
 }
 
+function loadData() {
+  // Load local immediately (fast), then sync from cloud
+  loadFromLocal();
+  // Cloud sync after render
+  setTimeout(loadFromCloud, 100);
+}
+
+async function saveToCloud() {
+  if (isSaving) return;
+  isSaving = true;
+  setSyncStatus('saving', '↑ Сохранение...');
+  try {
+    const resp = await fetch(JSONBIN_URL, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(DATA)
+    });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    lastSaved = new Date();
+    const t = lastSaved.toLocaleTimeString('ru', {hour:'2-digit',minute:'2-digit'});
+    setSyncStatus('ok', `✓ Сохранено в ${t}`);
+  } catch(e) {
+    setSyncStatus('error', '⚠ Ошибка сохранения');
+    console.warn('Cloud save failed:', e);
+  } finally {
+    isSaving = false;
+  }
+}
+
 function saveData() {
+  // Always save to localStorage immediately
   localStorage.setItem('pereezd2026', JSON.stringify(DATA));
+  // Debounce cloud save — wait 1.5s after last change
+  setSyncStatus('saving', '◌ Несохранённые изменения');
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveToCloud, 1500);
 }
 
 // ============================================================
@@ -2831,6 +2920,10 @@ function renderInventory() {
   const el = document.getElementById('page-inventory');
   if (!DATA.inventory) DATA.inventory = [];
 
+  // Save scroll position before re-render
+  const tableWrap = el.querySelector('.card[style*="overflow:auto"]');
+  const scrollTop = tableWrap ? tableWrap.scrollTop : 0;
+
   const sorted = [...DATA.inventory].sort((a,b) => (a.status==='done'?1:0) - (b.status==='done'?1:0));
   const counts = {};
   Object.keys(DEST_CONFIG).forEach(k => counts[k] = DATA.inventory.filter(i=>i.dest===k).length);
@@ -2902,6 +2995,12 @@ function renderInventory() {
         <button class="icon-btn" onclick="quickAddInv()">→</button>
       </div>
     </div>`;
+
+  // Restore scroll position
+  if (scrollTop > 0) {
+    const newWrap = el.querySelector('.card[style*="overflow:auto"]');
+    if (newWrap) newWrap.scrollTop = scrollTop;
+  }
 }
 
 function editInvItem(id) {
